@@ -1,0 +1,17 @@
+# Kredensial dan token sensitif
+credentials.json
+token.json
+.env
+
+# Folder hasil tangkapan lokal
+captures/
+
+# Virtual environment
+venv/
+
+# Log aplikasi
+app.log
+
+# Cache Python
+__pycache__/
+*.py[cod]
