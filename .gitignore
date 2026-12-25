@@ -3,14 +3,17 @@ credentials.json
 token.json
 .env
 
-# Folder hasil tangkapan lokal
+# Folder hasil tangkapan & unduhan lokal
 captures/
+downloads/
+downloaded.json
 
 # Virtual environment
 venv/
 
 # Log aplikasi
 app.log
+download.log
 
 # Cache Python
 __pycache__/

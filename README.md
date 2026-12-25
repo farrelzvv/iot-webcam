@@ -162,3 +162,46 @@ Tekan **`Ctrl+C`** di terminal kapan saja untuk menghentikan program dengan rapi
 ### 4. Error token kedaluwarsa permanen atau `invalid_grant`
 - **Gejala**: Refresh token ditolak oleh Google (misalnya setelah token dicabut atau password diubah).
 - **Solusi**: Hapus file `token.json` di folder proyek, lalu jalankan ulang `python main.py --once` untuk melakukan login OAuth ulang.
+
+---
+
+## 7. Program Pengunduh Otomatis dari Google Drive (`download_main.py`)
+
+Selain mengunggah gambar webcam, proyek ini menyediakan `download_main.py` dan `drive_downloader.py` untuk mengunduh foto secara berkala dari folder Google Drive (`DRIVE_FOLDER_ID`) ke folder lokal `downloads/`.
+
+### Fitur Utama Downloader
+- Menggunakan `credentials.json` dan `token.json` yang sudah ada (scope `drive.file`).
+- Mendukung *pagination* (`nextPageToken`) saat mengambil daftar file gambar (`mimeType contains 'image/'` dan bukan *trashed*).
+- Menulis ke file sementara `.part` terlebih dahulu sebelum *rename* agar tidak ada file korup/setengah jadi.
+- Mencatat file yang sudah diunduh di `downloaded.json` agar tidak terjadi unduhan ganda (file akan diunduh ulang otomatis jika salinan lokalnya dihapus manual).
+- Penjadwalan bebas *drift*, retry maksimal 3x saat gagal, logging ke console dan `download.log`, serta berhenti rapi saat `Ctrl+C`.
+
+### Konfigurasi Tambahan di `.env`
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `DOWNLOAD_DIR` | `downloads` | Folder lokal tujuan penyimpanan hasil unduhan |
+| `DOWNLOAD_INTERVAL_SECONDS` | `300` | Interval pengecekan & unduh otomatis dalam detik |
+
+### Cara Menjalankan Downloader
+Pastikan virtual environment aktif (`.\venv\Scripts\Activate.ps1`), lalu jalankan salah satu perintah berikut:
+
+1. **Uji sekali jalan (sekali cek & unduh lalu berhenti):**
+   ```powershell
+   python download_main.py --once
+   ```
+
+2. **Uji cepat dengan interval khusus (misalnya setiap 15 detik):**
+   ```powershell
+   python download_main.py --interval 15
+   ```
+
+3. **Override Folder ID secara langsung melalui CLI:**
+   ```powershell
+   python download_main.py --once --folder-id <ID_FOLDER_DRIVE>
+   ```
+
+4. **Mode normal (otomatis setiap 5 menit / sesuai `DOWNLOAD_INTERVAL_SECONDS`):**
+   ```powershell
+   python download_main.py
+   ```
+   Tekan **`Ctrl+C`** kapan saja untuk menghentikan program dengan rapi.

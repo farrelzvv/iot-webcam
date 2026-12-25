@@ -43,12 +43,18 @@ class AppConfig:
     warmup_frames: int = 10
     max_retries: int = 3
     retry_delay_seconds: int = 5
+    download_dir: Path = Path("downloads")
+    download_interval_seconds: int = 300
+    download_log_file: Path = Path("download.log")
+    downloaded_state_file: Path = Path("downloaded.json")
 
     @classmethod
     def from_env(
         cls,
         env_path: Path | None = None,
         interval_override: int | None = None,
+        download_interval_override: int | None = None,
+        folder_id_override: str | None = None,
     ) -> AppConfig:
         """Memuat konfigurasi dari file .env dan environment variables."""
         base_dir = Path(__file__).resolve().parent
@@ -85,8 +91,27 @@ class AppConfig:
         if retry_delay_seconds < 0:
             raise ValueError("RETRY_DELAY_SECONDS tidak boleh negatif.")
 
-        drive_folder_id = os.getenv("DRIVE_FOLDER_ID", "").strip()
+        drive_folder_id = (
+            folder_id_override.strip()
+            if folder_id_override is not None
+            else os.getenv("DRIVE_FOLDER_ID", "").strip()
+        )
         delete_local = _parse_bool(os.getenv("DELETE_LOCAL_AFTER_UPLOAD"), default=False)
+
+        download_interval_seconds = (
+            download_interval_override
+            if download_interval_override is not None
+            else _parse_int(
+                os.getenv("DOWNLOAD_INTERVAL_SECONDS"), 300, "DOWNLOAD_INTERVAL_SECONDS"
+            )
+        )
+        if download_interval_seconds <= 0:
+            raise ValueError("DOWNLOAD_INTERVAL_SECONDS harus lebih besar dari 0.")
+
+        raw_download_dir = os.getenv("DOWNLOAD_DIR", "downloads").strip() or "downloads"
+        download_dir_path = Path(raw_download_dir)
+        if not download_dir_path.is_absolute():
+            download_dir_path = base_dir / download_dir_path
 
         return cls(
             base_dir=base_dir,
@@ -102,4 +127,8 @@ class AppConfig:
             warmup_frames=warmup_frames,
             max_retries=max_retries,
             retry_delay_seconds=retry_delay_seconds,
+            download_dir=download_dir_path,
+            download_interval_seconds=download_interval_seconds,
+            download_log_file=base_dir / "download.log",
+            downloaded_state_file=base_dir / "downloaded.json",
         )
